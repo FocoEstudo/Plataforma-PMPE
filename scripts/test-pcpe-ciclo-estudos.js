@@ -150,6 +150,34 @@ assert.equal(reopenState.completedStudyDays, 0);
 assert.equal(reopenState.cursor, 0);
 assert.equal(api.buildDay(modules, reopenState).topics[0].topic, 'Interpretação');
 assert.equal(api.reopenLastCompletedDay(reopenState, 'missing-day'), null);
+const legacyReopenState = {
+    history: [{
+        id: 'legacy-1',
+        sequence: 1,
+        cycleDayNumber: 1,
+        date: '2026-11-27',
+        review: false,
+        phase: 'base',
+        topics: [{ subject: 'Língua Portuguesa', topic: 'Interpretação' }],
+        status: { completed: true }
+    }],
+    totalCompletedDays: 1,
+    completedCycleDays: 1,
+    completedStudyDays: 1,
+    cursor: 3,
+    dailyStatus: {
+        '2026-11-27': {
+            completed: true,
+            topics: [{ subject: 'Língua Portuguesa', topic: 'Interpretação' }]
+        }
+    }
+};
+api.reopenLastCompletedDay(legacyReopenState, 'legacy-1');
+const reloadedLegacyState = JSON.parse(JSON.stringify(legacyReopenState));
+api.migrateHistory(reloadedLegacyState);
+assert.equal(reloadedLegacyState.history.length, 0);
+assert.equal(api.buildDay(modules, reloadedLegacyState).sequence, 1);
+assert.equal(api.buildDay(modules, reloadedLegacyState).topics[0].topic, 'Interpretação');
 const reopenReviewState = {
     history: [{
         id: 'cycle-7',

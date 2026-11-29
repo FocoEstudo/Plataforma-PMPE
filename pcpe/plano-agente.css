@@ -63,6 +63,11 @@
 #agentPlanPanel .agent-exam-strategy li { margin:.65rem 0; line-height:1.55; }
 #agentPlanPanel .agent-button { padding:.65rem .9rem; color:#fff; background:#101457; border:0; border-radius:.55rem; font-weight:800; cursor:pointer; }
 #agentPlanPanel .agent-button:hover { background:#26347c; }
+.pcpe-statute-text { margin-top:1.5rem; }
+.topic-guide .pcpe-statute-text > h3 { margin:1.2rem 0 .45rem; padding:.55rem .7rem; color:#123d2a; background:#eef7f0; border-left:4px solid #1e8052; font-size:1.05rem; break-after:avoid; page-break-after:avoid; }
+.pcpe-statute-article { margin:.55rem 0; padding:.7rem; border:1px solid #dce8df; border-radius:.5rem; }
+.topic-guide .pcpe-statute-article h4 { margin:0 0 .35rem; color:#176b45; font-size:1rem; font-weight:900; break-after:avoid; page-break-after:avoid; }
+.topic-guide .pcpe-statute-article p { margin:.3rem 0; line-height:1.55; }
 @media (max-width:640px) {
     #agentPlanPanel .agent-plan-card { padding:.85rem; }
     #agentPlanPanel .agent-plan-banner { align-items:flex-start; flex-direction:column; padding:1rem; }

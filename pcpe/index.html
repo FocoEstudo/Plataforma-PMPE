@@ -57,6 +57,7 @@
     <script src="../videos-pmpe.js"></script>
     <script src="videos-pcpe.js"></script>
     <script src="pdf-informatica.js"></script>
+    <script src="lei-estatuto-juventude-consolidado.js"></script>
     <script src="pdf-estatuto-juventude.js"></script>
     <script src="questoes-informatica.js"></script>
     <script src="questoes-estatuto-juventude.js"></script>
@@ -5165,6 +5166,7 @@
                 const indexItems = ['<li><a href="#' + prefix + '-escopo">Escopo do edital</a></li>']
                     .concat(lessons.map(([heading], index) => '<li><a href="#' + anchors[index] + '">' + esc(heading) + '</a></li>'))
                     .concat(guide?.practice?.length ? ['<li><a href="#' + prefix + '-treino">Treino comentado</a></li>'] : [])
+                    .concat(guide?.statute?.entries?.length ? ['<li><a href="#' + prefix + '-lei-seca">Texto integral da legislação</a></li>'] : [])
                     .concat(guide?.sources?.length || guide?.sourceNote ? ['<li><a href="#' + prefix + '-fontes">Fontes e elaboração</a></li>'] : []).join('');
                 const header = '<section class="apostila-cover"><p class="apostila-cover-kicker">Operação PCPE · Caderno de estudos</p><p>POLÍCIA CIVIL DE PERNAMBUCO</p><h1>' + esc(module.topic) + '</h1><p class="apostila-cover-note">Material de apoio para a preparação. Confira o edital e a legislação em suas versões oficiais vigentes.</p><p class="apostila-cover-meta">' + esc(module.sub) + '</p></section>'
                     + '<nav class="apostila-index" aria-label="Nesta apostila"><h2>Roteiro da apostila</h2><ol>' + indexItems + '</ol></nav>'
@@ -5175,8 +5177,19 @@
                         '<li>' + esc(question) + '<br><details class="mt-1"><summary class="cursor-pointer font-bold">Ver gabarito comentado</summary><p>' + esc(guide.answers?.[index] || '') + '</p></details></li>').join('');
                     const sources = (guide.sources || []).map(([label, url]) =>
                         '<li><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + '</a></li>').join('');
+                    const statute = guide.statute?.entries?.length
+                        ? '<section class="pcpe-statute-text" id="' + prefix + '-lei-seca" style="break-before:page;page-break-before:always"><h2>Lei seca integral · ' + esc(guide.statute.title) + '</h2><p>' + esc(guide.statute.note || 'Texto legal organizado para leitura. Consulte a fonte oficial para confirmar a redação vigente.') + '</p>' + guide.statute.entries.map(entry => {
+                            if (entry.type === 'heading') return '<h3>' + esc(entry.text) + '</h3>';
+                            if (entry.type !== 'article') return '';
+                            const match = entry.text.match(/^(Art\.\s*[\dº.]+\s*)([\s\S]*)$/);
+                            if (!match) return '<p>' + esc(entry.text) + '</p>';
+                            const clauses = match[2].split(/ (?=(?:§\s*\d|Parágrafo único\.|[IVXLCDM]+\s*-\s|[a-z]\)\s))/);
+                            return '<section class="pcpe-statute-article"><h4>' + esc(match[1].trim()) + '</h4>' + clauses.map(clause => '<p>' + esc(clause) + '</p>').join('') + '</section>';
+                        }).join('') + '</section>'
+                        : '';
                     body = guide.lessons.map((lesson, index) => lessonHtml(lesson, index, guide.lessons.length, module.topic, anchors[index])).join('')
                         + (practice ? '<section class="apostila-exercise mb-8" id="' + prefix + '-treino"><h2>Treino comentado</h2><ol>' + practice + '</ol></section>' : '')
+                        + statute
                         + (sources || guide.sourceNote ? '<section class="apostila-sources" id="' + prefix + '-fontes"><h2>Fontes e elaboração</h2>' + (guide.sourceNote ? '<p><strong>Nota de elaboração:</strong> ' + esc(guide.sourceNote) + '</p>' : '') + (sources ? '<ul>' + sources + '</ul>' : '') + '</section>' : '');
                 } else {
                     body = '<section><h2>Apostila</h2><p class="rounded-lg border-l-4 border-blue-600 bg-blue-50 p-4 text-slate-800">Não há guia cadastrado para este tema. Consulte o programa e as fontes oficiais.</p></section>';

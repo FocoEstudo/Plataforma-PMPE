@@ -302,6 +302,15 @@
         if (!last || last.id !== id || !last.status?.completed) return null;
 
         history.pop();
+        state.dailyStatus = state.dailyStatus && typeof state.dailyStatus === 'object' && !Array.isArray(state.dailyStatus)
+            ? state.dailyStatus
+            : {};
+        for (const statusKey of new Set([last.id, last.date].filter(Boolean).map(String))) {
+            const previousStatus = state.dailyStatus[statusKey];
+            if (previousStatus && typeof previousStatus === 'object') {
+                state.dailyStatus[statusKey] = { ...previousStatus, completed: false };
+            }
+        }
         state.totalCompletedDays = Math.max(0, (Number(state.totalCompletedDays) || history.length + 1) - 1);
         state.completedCycleDays = ((Number(state.completedCycleDays) || 0) + 6) % 7;
         if (!last.review) {
@@ -317,7 +326,6 @@
             cycleDayNumber: state.completedCycleDays + 1,
             status: { ...last.status, completed: false }
         };
-        state.dailyStatus = state.dailyStatus || {};
         state.dailyStatus[reopened.id] = {
             ...reopened.status,
             topics: reopened.topics.map(item => ({ ...item })),
@@ -438,7 +446,8 @@
                 .pcpe-cycle-law-check strong{color:#9a3412}
                 .pcpe-cycle-law-check input:checked+span{color:#166534}
                 .pcpe-cycle-law-actions{display:flex;flex-wrap:wrap;gap:.4rem}
-                .pcpe-cycle-law-actions a{min-width:0;max-width:100%;overflow-wrap:anywhere;border:1px solid #166534;border-radius:.45rem;padding:.45rem .6rem;background:#fff;color:#166534;font-size:.74rem;font-weight:800;text-decoration:none}
+                .pcpe-cycle-law-actions button{min-width:0;max-width:100%;overflow-wrap:anywhere;border:1px solid #166534;border-radius:.45rem;padding:.45rem .6rem;background:#fff;color:#166534;font-size:.74rem;font-weight:800;text-align:left;cursor:pointer}
+                .pcpe-cycle-law-source{flex-basis:100%;font-size:.7rem;color:#475569}
                 .pcpe-cycle-performance{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
                 .pcpe-cycle-performance label{display:grid;gap:.25rem;font-size:.75rem;font-weight:800}
                 .pcpe-cycle-performance input{width:100%;border:1px solid #94a3b8;border-radius:.45rem;padding:.55rem;color:#172b45}
@@ -494,9 +503,11 @@
         }
 
         function lawSourcesHtml(topic, subject) {
-            return getLawSources(window.PCPE_TOPIC_GUIDES, topic, subject)
-                .map(([label, url]) => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Abrir lei seca · ${escapeHtml(label)}</a>`)
-                .join('');
+            const sources = getLawSources(window.PCPE_TOPIC_GUIDES, topic, subject);
+            const hasIntegralText = Boolean(window.PCPE_TOPIC_GUIDES?.[topic]?.statute?.entries?.length);
+            const actionLabel = hasIntegralText ? 'Abrir lei integral no PDF interno' : 'Abrir apostila interna do tema';
+            const sourceLabels = sources.map(([label]) => escapeHtml(label)).join(' · ');
+            return `<button type="button" data-cycle-pdf="${escapeHtml(topic)}">${actionLabel}</button><span class="pcpe-cycle-law-source">Base legal: ${sourceLabels}</span>`;
         }
 
         function encodeApplicationServerKey(value) {

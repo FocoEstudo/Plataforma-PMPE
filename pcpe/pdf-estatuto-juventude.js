@@ -44,6 +44,11 @@
         'O SINAJUVE é um sistema de articulação e políticas públicas; não é órgão policial nem regime de responsabilização penal.'
       ]
     ],
+    statute: {
+      ...window.PCPE_LEGISLATION?.estatutoJuventude,
+      note: 'Texto integral organizado a partir da versão consolidada publicada no Planalto. Confira a fonte oficial antes da prova para verificar alterações posteriores.'
+    },
+    sourceNote: 'A apostila reúne as aulas explicativas, o treino comentado e o texto integral consolidado da Lei nº 12.852/2013, incluindo as alterações identificadas na fonte oficial consultada.',
     practice: [
       'O Estatuto da Juventude considera jovens as pessoas entre quinze e vinte e nove anos?',
       'A aplicação do Estatuto da Juventude elimina automaticamente o ECA para adolescentes de quinze a dezoito anos?',
